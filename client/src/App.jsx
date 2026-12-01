@@ -6,6 +6,7 @@ import { Header } from './components/Header';
 import { StaffLogin } from './components/StaffLogin';
 import { setTableKey } from './utils/tableKey';
 import { CookieNotice } from './components/CookieNotice';
+import { CelereBadge } from './components/CelereBadge';
 import { Home } from './views/Home';
 import { CustomerPortal } from './views/CustomerPortal';
 import { TableOrderPortal } from './views/TableOrderPortal';
@@ -208,14 +209,7 @@ function AppShell() {
             </button>
           )}
 
-          <a
-            href="https://celere-digital-studio.vercel.app/?utm_source=elfogon&utm_medium=footer"
-            target="_blank"
-            rel="noopener"
-            className="mt-1 text-[11px] text-stone-400 hover:text-[#C8A45D] transition"
-          >
-            {t('footer.madeBy')} <span className="font-semibold tracking-wide text-stone-300">CÉLERE // Digital Studio</span>
-          </a>
+          <CelereBadge />
         </footer>
       )}
 
@@ -224,6 +218,7 @@ function AppShell() {
           <button onClick={handleLogout} className="text-[11px] text-stone-400 hover:text-amber-400 transition inline-flex items-center gap-1">
             <Unlock className="w-3 h-3" /> Cerrar sesión de personal
           </button>
+          <div><CelereBadge variant="inline" /></div>
         </div>
       )}
 

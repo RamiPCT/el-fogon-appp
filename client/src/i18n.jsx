@@ -60,6 +60,9 @@ const DICT = {
     'home.bookingText': 'Elige tu mesa en el plano del salón y confirma por WhatsApp. Sin registros ni esperas.',
 
     'footer.madeBy': 'Web diseñada y desarrollada por',
+    'celere.cta': '¿Quieres tu web?',
+    'celere.label': 'Web creada por',
+    'celere.system': 'Sistema creado por',
     'footer.legal': 'Aviso legal',
     'footer.privacy': 'Privacidad',
     'footer.cookies': 'Cookies',
@@ -294,6 +297,9 @@ const DICT = {
     'home.bookingText': 'Pick your table on the floor plan and confirm on WhatsApp. No sign-up, no waiting.',
 
     'footer.madeBy': 'Website designed and built by',
+    'celere.cta': 'Want your website?',
+    'celere.label': 'Website by',
+    'celere.system': 'System built by',
     'footer.legal': 'Legal notice',
     'footer.privacy': 'Privacy',
     'footer.cookies': 'Cookies',
