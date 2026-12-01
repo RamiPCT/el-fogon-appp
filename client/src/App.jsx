@@ -20,7 +20,7 @@ import { Lock, Unlock, X } from 'lucide-react';
 // --------------------------------------------------------------------------
 // Rutas
 // --------------------------------------------------------------------------
-const LEGAL_ROUTES = { '/aviso-legal': 'legal', '/privacidad': 'privacy', '/cookies': 'cookies' };
+const LEGAL_ROUTES = { '/aviso-legal': 'legal', '/privacidad': 'privacy', '/cookies': 'cookies', '/condiciones': 'terms' };
 
 function parseRoute(pathname) {
   const path = pathname.replace(/\/+$/, '') || '/';
@@ -36,7 +36,7 @@ function parseRoute(pathname) {
   if (path === '/admin') return { view: 'admin' };
   if (path.startsWith('/cancelar/')) return { view: 'cancel', cancelId: parts[2] };
   if (LEGAL_ROUTES[path]) return { view: 'legal', legal: LEGAL_ROUTES[path] };
-  return { view: 'home' };
+  return { view: 'notfound' };
 }
 
 const STAFF_VIEWS = ['kds', 'admin'];
@@ -179,6 +179,19 @@ function AppShell() {
         {route.view === 'legal' && (
           <LegalPage type={route.legal} onNavigate={navigate} />
         )}
+
+        {route.view === 'notfound' && (
+          <section className="max-w-md mx-auto px-6 py-20 text-center">
+            <img src="/assets/logo-horse.png" alt="" aria-hidden="true" className="w-20 h-20 mx-auto object-contain opacity-80" />
+            <p className="font-display text-5xl font-bold text-[#C8A45D] mt-4">404</p>
+            <h1 className="font-display text-xl font-bold text-[#F4EFE6] mt-2">{t('notfound.title')}</h1>
+            <p className="text-sm text-stone-300 mt-2">{t('notfound.text')}</p>
+            <div className="mt-6 flex flex-wrap justify-center gap-2">
+              <button onClick={() => navigate('/')} className="px-5 py-3 rounded-xl bg-[#C8A45D] text-black text-sm font-bold">{t('notfound.home')}</button>
+              <button onClick={() => navigate('/carta')} className="px-5 py-3 rounded-xl border border-[#C8A45D]/60 text-[#F4EFE6] text-sm font-bold">{t('notfound.menu')}</button>
+            </div>
+          </section>
+        )}
       </main>
 
       {/* Pie de página con enlaces legales y acceso de personal */}
@@ -188,6 +201,7 @@ function AppShell() {
             <a href="/aviso-legal" onClick={(e) => { e.preventDefault(); navigate('/aviso-legal'); }} className="hover:text-[#C8A45D] transition">{t('footer.legal')}</a>
             <a href="/privacidad" onClick={(e) => { e.preventDefault(); navigate('/privacidad'); }} className="hover:text-[#C8A45D] transition">{t('footer.privacy')}</a>
             <a href="/cookies" onClick={(e) => { e.preventDefault(); navigate('/cookies'); }} className="hover:text-[#C8A45D] transition">{t('footer.cookies')}</a>
+            <a href="/condiciones" onClick={(e) => { e.preventDefault(); navigate('/condiciones'); }} className="hover:text-[#C8A45D] transition">{t('footer.terms')}</a>
           </nav>
           <p>© {new Date().getFullYear()} El Fogón · Alicante</p>
 

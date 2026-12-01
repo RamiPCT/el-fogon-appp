@@ -35,6 +35,7 @@ export const WhatsAppBookingModal = ({ table, onClose, onBookingSuccess, initial
     e.preventDefault();
     setError('');
     if (!name.trim()) return setError(t('book.errName'));
+    if (phone.trim() && (!/^\+?[\d\s().-]{6,20}$/.test(phone.trim()) || phone.replace(/\D/g, '').length < 6)) return setError(t('book.errPhone'));
     if (!privacy) return setError(t('book.errPrivacy'));
 
     setIsSubmitting(true);
@@ -50,7 +51,8 @@ export const WhatsAppBookingModal = ({ table, onClose, onBookingSuccess, initial
           date,
           startTime: time,
           notes: notes.trim(),
-          privacyAccepted: true
+          privacyAccepted: true,
+          website: e.target.elements?.website?.value || ''
         }
       });
       setDone(data);
@@ -119,6 +121,10 @@ export const WhatsAppBookingModal = ({ table, onClose, onBookingSuccess, initial
         ) : (
           /* ---------- Formulario ---------- */
           <form onSubmit={handleSubmit} className="space-y-3 text-xs" noValidate>
+            {/* Campo trampa contra robots: invisible para personas */}
+            <div aria-hidden="true" style={{ position: 'absolute', left: 0, top: 0, width: 1, height: 1, overflow: 'hidden', opacity: 0, pointerEvents: 'none', clipPath: 'inset(50%)' }}>
+              <label>No rellenar <input type="text" name="website" tabIndex={-1} autoComplete="off" defaultValue="" /></label>
+            </div>
             <div>
               <label htmlFor="bk-name" className="text-stone-300 mb-1 font-medium flex items-center gap-1.5">
                 <User className="w-3.5 h-3.5 text-[#C8A45D]" /> {t('book.name')}

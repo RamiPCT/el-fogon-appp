@@ -27,7 +27,7 @@ export const LegalPage = ({ type, onNavigate }) => {
     : <Pending label="email de contacto" />;
   const site = typeof window !== 'undefined' ? window.location.host : '';
 
-  const titles = { legal: 'Aviso legal', privacy: 'Política de privacidad', cookies: 'Política de cookies' };
+  const titles = { legal: 'Aviso legal', privacy: 'Política de privacidad', cookies: 'Política de cookies', terms: 'Condiciones de uso y reservas' };
 
   return (
     <article className="max-w-2xl mx-auto px-5 py-8 space-y-3">
@@ -130,7 +130,8 @@ export const LegalPage = ({ type, onNavigate }) => {
           <ul className="text-sm text-stone-300 list-disc pl-5 space-y-1">
             <li><code className="text-[#E6C687]">fogon_lang</code>: idioma elegido (español o inglés).</li>
             <li><code className="text-[#E6C687]">fogon_cookie_notice</code>: recuerda que ya has visto este aviso.</li>
-            <li><code className="text-[#E6C687]">fogon_staff_token</code>: sesión del personal del local (solo para empleados).</li>
+            <li><code className="text-[#E6C687]">fogon_table_keys</code>: la mesa en la que estás, tras escanear su código QR, para poder pedir.</li>
+            <li><code className="text-[#E6C687]">fogon_staff_token</code>, <code className="text-[#E6C687]">fogon_staff_info</code> y <code className="text-[#E6C687]">fogon_seen_reservations</code>: sesión y avisos del personal del local (solo para empleados).</li>
           </ul>
 
           <H>Contenido de terceros</H>
@@ -141,6 +142,51 @@ export const LegalPage = ({ type, onNavigate }) => {
 
           <H>Cómo borrar estos datos</H>
           <P>Puedes eliminarlos en cualquier momento desde la configuración de tu navegador (borrar datos del sitio).</P>
+        </>
+      )}
+
+      {type === 'terms' && (
+        <>
+          <H>Objeto</H>
+          <P>
+            Estas condiciones regulan el uso de esta web de El Fogón ({site}), titularidad de {holder} (NIF {nif}), para
+            consultar la carta, reservar mesa y hacer pedidos desde la mesa del local. Al usarla aceptas estas condiciones.
+          </P>
+
+          <H>Reservas</H>
+          <P>
+            La reserva queda registrada al enviarla y se confirma por WhatsApp. Te pedimos puntualidad: guardaremos la mesa
+            un tiempo razonable desde la hora reservada; si vas a llegar tarde o sois más personas, avísanos por WhatsApp.
+            Puedes cancelar sin coste desde el enlace que recibes o escribiéndonos. Las reservas no requieren pago por adelantado.
+          </P>
+
+          <H>Pedidos desde la mesa</H>
+          <P>
+            Los pedidos desde el móvil solo están disponibles para clientes que se encuentran en el local, escaneando el código QR
+            de su mesa. Los pedidos se pagan en el local, en efectivo o con tarjeta; esta web no cobra ni guarda datos de pago.
+            Los precios de la carta incluyen el IVA. La disponibilidad de los platos puede variar a lo largo del servicio.
+          </P>
+
+          <H>Alérgenos</H>
+          <P>
+            La carta indica los alérgenos principales de cada plato según el Reglamento (UE) 1169/2011. Si tienes alguna
+            alergia o intolerancia, coméntalo siempre al personal antes de pedir.
+          </P>
+
+          <H>Uso correcto</H>
+          <P>
+            No está permitido hacer reservas o pedidos falsos ni usar la web de forma que perjudique su funcionamiento.
+            Podemos anular reservas o pedidos que no parezcan reales.
+          </P>
+
+          <H>Datos personales</H>
+          <P>
+            El tratamiento de los datos que nos facilitas se explica en la{' '}
+            <a href="/privacidad" onClick={(e) => { e.preventDefault(); onNavigate('/privacidad'); }} className="text-[#C8A45D] underline">política de privacidad</a>.
+          </P>
+
+          <H>Legislación aplicable</H>
+          <P>Estas condiciones se rigen por la legislación española. Para cualquier duda, escríbenos a {email}.</P>
         </>
       )}
 

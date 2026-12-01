@@ -790,8 +790,18 @@ app.post('/api/reservations', reservationLimiter, auth.optionalStaff, (req, res)
   const zone = tz();
   const today = time.todayStr(zone);
 
+  // Campo trampa invisible: solo los robots lo rellenan. Se les responde «ok» sin guardar nada.
+  if (!req.isStaff && typeof b.website === 'string' && b.website.trim()) {
+    return res.status(201).json({ reservation: { id: 'res-ignorada', status: 'CONFIRMED' }, whatsAppUrl: null });
+  }
+
   const tbl = db.getTable(str(b.tableId, 40)) || db.getTable(str(String(b.tableNumber ?? ''), 10));
   if (!tbl) return res.status(400).json({ error: 'Mesa no válida' });
+
+  const phoneRaw = str(b.customerPhone, 30);
+  if (phoneRaw && !/^\+?[\d\s().-]{6,20}$/.test(phoneRaw) || (phoneRaw && phoneRaw.replace(/\D/g, '').length < 6)) {
+    return res.status(400).json({ error: 'El teléfono no parece válido' });
+  }
 
   const customerName = str(b.customerName, 80);
   if (!customerName) return res.status(400).json({ error: 'Indica tu nombre' });
@@ -1419,18 +1429,75 @@ function renderIndex(req) {
 // Fotos subidas desde Admin → Carta
 app.use('/uploads', express.static(db.UPLOAD_DIR, { maxAge: '30d', fallthrough: false }));
 
+// --- Para buscadores: robots.txt y sitemap.xml con la dirección pública ---
+const SITEMAP_PATHS = ['/', '/carta', '/reservar', '/aviso-legal', '/privacidad', '/cookies', '/condiciones'];
+app.get('/robots.txt', (req, res) => {
+  const base = publicBaseUrl(req);
+  res.type('text/plain').send(
+    `User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /kds\nDisallow: /api/\nDisallow: /q/\nDisallow: /m/\nDisallow: /cancelar/\n\nSitemap: ${base}/sitemap.xml\n`
+  );
+});
+app.get('/sitemap.xml', (req, res) => {
+  const base = publicBaseUrl(req);
+  const urls = SITEMAP_PATHS.map(p => `  <url><loc>${escapeHtml(base + p)}</loc><changefreq>${p === '/' || p === '/carta' ? 'weekly' : 'monthly'}</changefreq><priority>${p === '/' ? '1.0' : p === '/carta' || p === '/reservar' ? '0.8' : '0.3'}</priority></url>`);
+  res.type('application/xml').send(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>\n`);
+});
+
+// --- Compresión (brotli / gzip) de los archivos de la web, hecha una vez y guardada en memoria ---
+const zlib = require('zlib');
+const COMPRESSIBLE = /\.(js|css|svg|json|webmanifest|txt|xml|ico)$/i;
+const compressedCache = new Map(); // ruta → { br, gz, type }
+function compressedFor(filePath) {
+  if (compressedCache.has(filePath)) return compressedCache.get(filePath);
+  let entry = null;
+  try {
+    const raw = fs.readFileSync(filePath);
+    if (raw.length > 1024) {
+      entry = {
+        br: zlib.brotliCompressSync(raw, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 10 } }),
+        gz: zlib.gzipSync(raw, { level: 9 })
+      };
+    }
+  } catch { entry = null; }
+  compressedCache.set(filePath, entry);
+  return entry;
+}
+app.use((req, res, next) => {
+  if (req.method !== 'GET' && req.method !== 'HEAD') return next();
+  const rel = decodeURIComponent(req.path);
+  if (!COMPRESSIBLE.test(rel) || rel.includes('..')) return next();
+  const filePath = path.join(distPath, rel);
+  if (!filePath.startsWith(distPath) || !fs.existsSync(filePath)) return next();
+  const entry = compressedFor(filePath);
+  if (!entry) return next();
+  const accept = String(req.headers['accept-encoding'] || '');
+  const enc = /\bbr\b/.test(accept) ? 'br' : /\bgzip\b/.test(accept) ? 'gzip' : null;
+  if (!enc) return next();
+  res.setHeader('Content-Encoding', enc);
+  res.setHeader('Vary', 'Accept-Encoding');
+  res.type(path.extname(filePath));
+  res.setHeader('Cache-Control', rel.startsWith('/assets/index-') ? 'public, max-age=31536000, immutable' : 'public, max-age=86400');
+  res.send(enc === 'br' ? entry.br : entry.gz);
+});
+
 app.use(express.static(distPath, {
   index: false,
   setHeaders(res, filePath) {
-    // Los archivos con hash pueden cachearse un año; el resto, poco tiempo
+    // Los archivos con hash pueden cachearse un año; imágenes y demás, una semana
     if (filePath.includes(`${path.sep}assets${path.sep}index-`)) res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+    else if (/\.(png|jpe?g|webp|svg|ico|woff2?)$/i.test(filePath)) res.setHeader('Cache-Control', 'public, max-age=604800');
   }
 }));
 
+// Rutas que existen en la web (el resto es una página 404 de verdad)
+const SPA_ROUTE = /^\/(|reservar|bienvenido|plano|carta|kds|admin|aviso-legal|privacidad|cookies|condiciones|(m|mesa|q|cancelar)\/[^/]+)\/?$/;
+
 app.use((req, res, next) => {
   if (req.method !== 'GET' || req.url.startsWith('/socket.io')) return next();
+  if (req.path.startsWith('/api/')) return res.status(404).json({ error: 'No encontrado' });
   if (fs.existsSync(indexHtmlPath)) {
     res.setHeader('Cache-Control', 'no-cache');
+    if (!SPA_ROUTE.test(req.path)) res.status(404);
     res.type('html').send(renderIndex(req));
   } else {
     res.send('El Fogón Backend API funcionando. En desarrollo, abre http://localhost:5173 para el frontend.');
